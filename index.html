@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клубничная Фабрика — клубника в шоколаде в Красноярске</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="art.js"></script><script defer src="app.js"></script></head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="berry" viewBox="0 0 64 72"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 19C-9 12 7 52 27 66Q32 70 38 64C56 47 69 14 35 19M31 18Q27 8 15 7L24 17 10 26Q25 25 31 19L36 31 37 20 52 24 42 16 49 6Q38 8 33 17Q31 6 36 2"/><path d="m16 33 1 3m9-7 1 3m19-1-1 3M24 43l1 3m10-8-1 3m6 5-2 3m-7 4 1 3"/></g></symbol>
+<symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21 3 2 10q-2 1 0 2l5 1.6L18 7 10 15l7 5q1.6 1 2-1L22 4q.2-1.6-1-1"/></symbol>
+</defs></svg>
+<header><div class="wrap"><a class="brand" href="#top"><svg aria-hidden="true"><use href="#berry"/></svg>Клубничная<br>Фабрика</a>
+<nav><a href="#pick">Выбрать набор</a><a href="#delivery">Доставка</a><a href="#faq">Вопросы</a></nav>
+<a class="outline" href="https://t.me/Klubnichnaya_fabrika24" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#tg"/></svg>Написать в Telegram</a>
+<button id="menu" aria-expanded="false" aria-label="Меню">☰</button></div></header>
+<main>
+<section class="hero"><canvas aria-hidden="true"></canvas><div class="wrap grid">
+<h1>Клубника <br>в шоколаде <span>с доставкой по Красноярску</span></h1>
+<p class="intro">Выберите размер коробки и дату. Мы уточним оформление и доставку в Telegram.</p>
+<figure><div id="art"></div><figcaption>Пример оформления</figcaption></figure>
+<div id="pick">
+<div class="tabs"><button id="bySize" aria-pressed="true">По размеру</button><button id="byBudget" aria-pressed="false">По бюджету</button></div>
+<div id="sizes" role="group" aria-label="Размер коробки"></div>
+<label id="limit" hidden>Бюджет, ₽ <input id="budget" inputmode="numeric" maxlength="10"></label>
+<div aria-live="polite" id="total"></div>
+<div class="row"><span>Доставка</span><span>Уточнит менеджер</span></div>
+<a class="cta" id="next" href="#order">Выбрать дату</a>
+<small>Наличие, стоимость и время доставки подтвердит менеджер.</small></div>
+</div></section>
+<section class="wrap section" id="order"><h2>Детали подарка</h2>
+<form><div class="fields">
+<label>Дата в Красноярске<input id="date" type="date" required></label>
+<label>Желаемое время<select id="time"><option>Обсудить</option><option>Утро</option><option>День</option><option>Вечер</option></select></label>
+<label class="wide">Район доставки<input id="district" maxlength="80" placeholder="Например, Советский — без адреса"></label>
+<label class="wide">Оформление · по желанию<input id="note" maxlength="250" placeholder="Цвет ленты, рисунок на ягодах"></label>
+<label class="wide">Поздравление · по желанию<textarea id="card" maxlength="130" placeholder="Для кого этот подарок?"></textarea></label>
+<small class="wide">Возможность вложить открытку нужно согласовать с менеджером.</small>
+</div><aside>
+<div class="paper"><svg aria-hidden="true"><use href="#berry"/></svg><div id="preview"></div></div>
+<div class="row"><strong id="summary"></strong><a href="#pick">Изменить</a></div>
+<div class="row">Доставка<span>Уточнит менеджер</span></div>
+<button class="cta" id="prepare">Подготовить сообщение</button><button type="reset">Очистить форму</button>
+</aside></form></section>
+<section class="wrap section"><h2>Ещё в мастерской</h2><div id="goods"></div></section>
+<section class="wrap section" id="delivery"><h2>Доставка по Красноярску</h2><p>Укажите район и желаемую дату. Менеджер проверит наличие, уточнит адрес в переписке и согласует с вами стоимость и время доставки. Цена набора указана без доставки.</p></section>
+<section class="wrap section" id="faq"><h2>Вопросы</h2>
+<details><summary>Как выбрать оформление?</summary>Опишите пожелания в форме. Менеджер расскажет, какие варианты доступны и как они повлияют на цену.</details>
+<details><summary>Можно заказать на сегодня?</summary>Выберите сегодняшнюю дату и уточните у менеджера, успеет ли мастер подготовить набор. Заполнение формы не бронирует дату.</details>
+<details><summary>Сколько стоит доставка?</summary>Укажите район Красноярска. Менеджер рассчитает доставку отдельно и сообщит итог в Telegram.</details>
+<details><summary>Как узнать состав и уточнить аллергены?</summary>Перед заказом сообщите об аллергии менеджеру и попросите мастера уточнить состав каждого изделия и условия приготовления.</details></section>
+</main>
+<footer><div class="wrap"><div>Красноярск, ул. Партизана Железняка, 6А<br>10:00–21:00</div><a href="https://t.me/klubnichnaya_fabrika">Канал в Telegram ↗</a><a href="https://t.me/Klubnichnaya_fabrika24">Написать менеджеру ↗</a></div></footer>
+<a id="bar" href="#order" hidden></a>
+<dialog aria-labelledby="dialogTitle"><button class="close" aria-label="Закрыть">×</button><h3 id="dialogTitle">Сообщение менеджеру</h3><textarea aria-label="Текст сообщения" id="message"></textarea><p id="hint" role="status"></p><button id="copy" class="cta">Скопировать</button><a class="outline" href="https://t.me/Klubnichnaya_fabrika24" target="_blank" rel="noopener">Открыть чат в Telegram</a></dialog>
+</body></html>
+
+
