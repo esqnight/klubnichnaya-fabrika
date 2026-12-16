@@ -48,16 +48,16 @@ console.log('OK: budgets, dates, links, fonts, SVG grids, mode, messages, reset 
 const images=new Set([...html.matchAll(/src="(photos\/[^"]+)"/g)].map(m=>m[1]))
 for(const step of ['forward','forward','forward','prev']){
  get(step).onclick()
- images.add(get('slide').src)
+ assert.notEqual(get('slide')['aria-hidden'],get('alternate')['aria-hidden'])
 }
-assert.equal(get('slide').src,'photos/665-1.jpg')
+assert.equal(get('slide')['aria-hidden'],'false')
 for(const k of ['white','milk']){
  get(k).onclick()
  images.add(get('flavour').src)
  assert.equal(get(k)['aria-pressed'],'true')
 }
 get('goods').children.forEach(el=>images.add(el.innerHTML.match(/src="([^"]+)"/)[1]))
-assert.equal(images.size,12)
+assert.equal(images.size,11)
 for(const src of images)assert.equal(fs.readFileSync(src).readUInt16BE(),0xffd8)
 get('look').value='Розовое сердце'
 get('look').selectedIndex=2
@@ -75,6 +75,4 @@ for(const [token,slash,tag] of html.matchAll(/<(\/?)([a-z0-9]+)\b[^>]*>/gi)){
  else stack.push(tag)
 }
 assert.deepEqual(stack,[])
-console.log('OK: 12 photos, gallery, chocolate, reference links, HTML nesting')
-
-
+console.log('OK: 11 photos, gallery, chocolate, reference links, HTML nesting')

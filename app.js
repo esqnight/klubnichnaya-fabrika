@@ -149,23 +149,20 @@ for(const button of document.querySelectorAll('[data-look]')){
   location.hash='pick'
  }
 }
-const slides=[
- ['652-2','Клубника в розовом, белом и молочном шоколаде с фирменной лентой'],
- ['634-0','Коробка с розовой лентой и ягодами с цветами'],
- ['665-1','Клубника в коробке в форме сердца']
-]
+const slider=$('.slider')
 let slide=0
 function moveSlide(delta){
- slide=(slide+delta+slides.length)%slides.length
- id('slide').src='photos/'+slides[slide][0]+'.jpg'
- id('slide').alt=slides[slide][1]
- id('counter').textContent='0'+(slide+1)+'　/　03'
+ slide=(slide+delta+2)%2
+ slider.classList.toggle('second',slide===1)
+ id('slide').setAttribute('aria-hidden',String(slide===1))
+ id('alternate').setAttribute('aria-hidden',String(slide===0))
+ id('counter').textContent='0'+(slide+1)+'　/　02'
 }
 id('prev').onclick=()=>moveSlide(-1)
 id('forward').onclick=()=>moveSlide(1)
 let startX
-id('slide').ontouchstart=e=>{startX=e.touches[0].clientX}
-id('slide').ontouchend=e=>{
+slider.ontouchstart=e=>{startX=e.touches[0].clientX}
+slider.ontouchend=e=>{
  const dx=e.changedTouches[0].clientX-startX
  if(Math.abs(dx)>55)moveSlide(dx<0?1:-1)
 }
@@ -179,4 +176,3 @@ function flavour(white){
 }
 id('milk').onclick=()=>flavour(false)
 id('white').onclick=()=>flavour(true)
-
