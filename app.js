@@ -118,19 +118,14 @@ function seeds(){
 }
 seeds()
 window.addEventListener('resize',seeds)
-for(const el of [$('.hero'),...document.querySelectorAll('article')]){
- el.onpointermove=e=>{
-  if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
-  const target=el===$('.hero')?document.querySelector('.bow'):el
-  target.style.transform='perspective(1000px) rotateX('+(-y*7)+'deg) rotateY('+x*8+'deg)'
-  if(target!==el)canvas.style.transform='translate('+x*16+'px,'+y*16+'px)'
- }
- el.onpointerleave=()=>{el.style.transform=document.querySelector('.bow').style.transform=canvas.style.transform=''}
+const hero=$('.hero'), bow=$('.bow')
+hero.onpointermove=e=>{
+ if(e.pointerType!=='mouse'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
+ bow.style.transform='perspective(1000px) rotateX('+(-y*7)+'deg) rotateY('+x*8+'deg)'
+ canvas.style.transform='translate('+x*16+'px,'+y*16+'px)'
 }
-
-
-
+hero.onpointerleave=()=>{bow.style.transform=canvas.style.transform=''}
 function referenceText(){
  const select=id('look')
  const link=['652','667','634'][select.selectedIndex-1]
@@ -150,13 +145,31 @@ for(const button of document.querySelectorAll('[data-look]')){
  }
 }
 const slider=$('.slider')
-let slide=0
+let slide=0, slideTimer
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
+let paused=motion.matches
+function scheduleSlide(){
+ clearTimeout(slideTimer)
+ if(!paused && !document.hidden) slideTimer=setTimeout(()=>moveSlide(1),5000)
+}
+function setPaused(value){
+ paused=value
+ id('playback').setAttribute('data-paused',String(paused))
+ id('playback').setAttribute('aria-label',paused?'Включить смену фотографий':'Приостановить смену фотографий')
+ id('counter').setAttribute('aria-live',paused?'polite':'off')
+ scheduleSlide()
+}
+id('playback').onclick=()=>setPaused(!paused)
+document.addEventListener('visibilitychange',scheduleSlide)
+motion.addEventListener('change',e=>setPaused(e.matches))
+setPaused(paused)
 function moveSlide(delta){
  slide=(slide+delta+2)%2
  slider.classList.toggle('second',slide===1)
  id('slide').setAttribute('aria-hidden',String(slide===1))
  id('alternate').setAttribute('aria-hidden',String(slide===0))
  id('counter').textContent='0'+(slide+1)+'　/　02'
+ scheduleSlide()
 }
 id('prev').onclick=()=>moveSlide(-1)
 id('forward').onclick=()=>moveSlide(1)

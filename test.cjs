@@ -13,8 +13,9 @@ for(const [,url] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
 for(const [,url] of read('fonts.css').matchAll(/url\((.+?)\)/g))assert(fs.existsSync(url.split("?")[0]))
 const element=()=>({children:[],value:'',classList:{toggle(){}},append(el){this.children.push(el)},focus(){},setAttribute(k,v){this[k]=v},getBoundingClientRect(){return {bottom:100}},querySelector(){return this},getContext(){return {beginPath(){},ellipse(){},fill(){}}},reportValidity:()=>true,showModal(){this.open=true}})
 const nodes={},get=k=>nodes[k]??=element()
-const document={getElementById(k){assert(html.includes('id="'+k+'"'),k);return get(k)},querySelector:get,querySelectorAll:()=>[],createElement:element}
-vm.runInNewContext(['data.js','art.js','app.js'].map(read).join('\n;\n'),{document,window:{addEventListener(){}},innerWidth:1000,setInterval(){},queueMicrotask:fn=>fn()})
+let tick,visibility
+const document={addEventListener(k,f){visibility=f},getElementById(k){assert(html.includes('id="'+k+'"'),k);return get(k)},querySelector:get,querySelectorAll:()=>[],createElement:element}
+vm.runInNewContext(['data.js','art.js','app.js'].map(read).join('\n;\n'),{document,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})},setTimeout(f,ms){assert.equal(ms,5000);tick=f},clearTimeout(){tick=null},innerWidth:1000,setInterval(){},queueMicrotask:fn=>fn()})
 for(const [i,b] of boxes.entries()){
  get('sizes').children[i].onclick()
  assert.equal(get('art').innerHTML.match(/class="lay"/g).length,b.count)
@@ -45,6 +46,22 @@ assert.equal(get('preview').textContent,'С любовью')
 assert.equal(get('message').value,'')
 assert.equal(get('sizes').children[1]['aria-pressed'],'true')
 console.log('OK: budgets, dates, links, fonts, SVG grids, mode, messages, reset (mock DOM)')
+assert.match(read('style.css'),/\.slider img\{[^}]*width:100%;height:100%;object-fit:cover/)
+tick()
+assert.equal(get('alternate')['aria-hidden'],'false')
+tick()
+assert.equal(get('slide')['aria-hidden'],'false')
+get('playback').onclick()
+assert.equal(tick,null)
+get('playback').onclick()
+assert.equal(typeof tick,'function')
+document.hidden=true
+visibility()
+assert.equal(tick,null)
+document.hidden=false
+visibility()
+assert.equal(typeof tick,'function')
+console.log('OK: cover, autoplay, pause, resume, hidden tab')
 const images=new Set([...html.matchAll(/src="(photos\/[^"]+)"/g)].map(m=>m[1]))
 for(const step of ['forward','forward','forward','prev']){
  get(step).onclick()
@@ -76,3 +93,7 @@ for(const [token,slash,tag] of html.matchAll(/<(\/?)([a-z0-9]+)\b[^>]*>/gi)){
 }
 assert.deepEqual(stack,[])
 console.log('OK: 11 photos, gallery, chocolate, reference links, HTML nesting')
+assert(read('style.css').includes('.gallery,#goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'))
+assert(read('style.css').includes('.gallery>div,#goods>article{min-width:0'))
+assert(!read('app.js').includes("querySelectorAll('article')"))
+console.log('OK: shared gallery sizing and fixed cards')
