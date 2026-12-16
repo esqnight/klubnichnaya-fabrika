@@ -34,3 +34,4 @@
   src: url(fonts/6xKhdSpbNNCT-vWI.ttf) format('truetype');
 }
 
+@font-face{font-family:Script;src:url(fonts/script.ttf) format('truetype');font-display:swap}

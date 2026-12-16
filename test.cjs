@@ -8,9 +8,9 @@ const html=read('index.html')
 for(const [,url] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
  if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'))
  else if(url.startsWith('https'))assert(['https://t.me/klubnichnaya_fabrika','https://t.me/Klubnichnaya_fabrika24'].includes(url))
- else assert(fs.existsSync(url))
+ else assert(fs.existsSync(url.split("?")[0]))
 }
-for(const [,url] of read('fonts.css').matchAll(/url\((.+?)\)/g))assert(fs.existsSync(url))
+for(const [,url] of read('fonts.css').matchAll(/url\((.+?)\)/g))assert(fs.existsSync(url.split("?")[0]))
 const element=()=>({children:[],value:'',classList:{toggle(){}},append(el){this.children.push(el)},focus(){},setAttribute(k,v){this[k]=v},getBoundingClientRect(){return {bottom:100}},querySelector(){return this},getContext(){return {beginPath(){},ellipse(){},fill(){}}},reportValidity:()=>true,showModal(){this.open=true}})
 const nodes={},get=k=>nodes[k]??=element()
 const document={getElementById(k){assert(html.includes('id="'+k+'"'),k);return get(k)},querySelector:get,querySelectorAll:()=>[],createElement:element}
@@ -45,3 +45,36 @@ assert.equal(get('preview').textContent,'С любовью')
 assert.equal(get('message').value,'')
 assert.equal(get('sizes').children[1]['aria-pressed'],'true')
 console.log('OK: budgets, dates, links, fonts, SVG grids, mode, messages, reset (mock DOM)')
+const images=new Set([...html.matchAll(/src="(photos\/[^"]+)"/g)].map(m=>m[1]))
+for(const step of ['forward','forward','forward','prev']){
+ get(step).onclick()
+ images.add(get('slide').src)
+}
+assert.equal(get('slide').src,'photos/665-1.jpg')
+for(const k of ['white','milk']){
+ get(k).onclick()
+ images.add(get('flavour').src)
+ assert.equal(get(k)['aria-pressed'],'true')
+}
+get('goods').children.forEach(el=>images.add(el.innerHTML.match(/src="([^"]+)"/)[1]))
+assert.equal(images.size,12)
+for(const src of images)assert.equal(fs.readFileSync(src).readUInt16BE(),0xffd8)
+get('look').value='Розовое сердце'
+get('look').selectedIndex=2
+get('look').onchange()
+get('note').value='Лента'
+get('date').value='2027-01-02'
+get('form').onsubmit({preventDefault(){}})
+assert.match(get('message').value,/Розовое сердце.*fabrika\/667.*Лента/)
+get('goods').children[0].onclick()
+assert(!get('message').value.includes('Лента'))
+const stack=[]
+for(const [token,slash,tag] of html.matchAll(/<(\/?)([a-z0-9]+)\b[^>]*>/gi)){
+ if(token.endsWith('/>')||['link','meta','img','br','input'].includes(tag)) continue
+ if(slash)assert.equal(stack.pop(),tag)
+ else stack.push(tag)
+}
+assert.deepEqual(stack,[])
+console.log('OK: 12 photos, gallery, chocolate, reference links, HTML nesting')
+
+

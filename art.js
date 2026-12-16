@@ -46,9 +46,5 @@ function box(b){
  ${many(b.count,i=>'<g transform="translate('+((i%b.cols-(b.cols-1)/2)*step)+' '+((Math.floor(i/b.cols)-(rows-1)/2)*step)+') scale('+step/132+')"><use href="#cup"/><g class="lay" style="animation-delay:'+i*15+'ms">'+fruit(i)+'</g></g>')}
  </g></svg>`
 }
-function goods(i){
- const piece=i===2?fruit(37)+'<circle cx="37" cy="27" r="18" fill="#303352" stroke="#676081" stroke-width="4"/><path d="M30 19l11 12m-12 0 13-10" stroke="#191a34" stroke-width="5"/>':'<rect x="-30" y="-48" width="60" height="96" rx="'+(i?16:30)+'" fill="url(#c0)"/>'+many(6,j=>'<path d="M-27 '+(j*10-18)+'q28 4 54 -17" stroke="#ffd9ae" stroke-width="3" fill="none"/>')
- return '<svg viewBox="-150 -80 300 160" aria-hidden="true">'+many(3,j=>'<g transform="translate('+((j-1)*80)+' '+(j===1?-9:9)+') rotate('+(j*19-20)+') scale(.86)">'+(i===2?piece.replaceAll('cut37','good'+j):piece)+'</g>')+'</svg>'
-}
-return {box,goods}
+return {box}
 })()

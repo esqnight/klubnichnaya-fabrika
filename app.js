@@ -64,6 +64,7 @@ function reset(){
  switchMode(false)
  updateDate()
  preview()
+ updateLook()
  id('message').value=''
 }
 form.onreset=()=>queueMicrotask(reset)
@@ -74,11 +75,13 @@ form.onsubmit=e=>{
  e.preventDefault()
  updateDate()
  if(!selected||!form.reportValidity())return
- show(message({box:selected,...Object.fromEntries(['date','time','district','note','card'].map(k=>[k,id(k).value]))}))
+ const fields=Object.fromEntries(['date','time','district','note','card'].map(k=>[k,id(k).value]))
+ if(id('look').value) fields.note=referenceText()+' '+fields.note
+ show(message({box:selected,...fields}))
 }
 products.forEach((product,i)=>{
  const el=document.createElement('article')
- el.innerHTML=art.goods(i)+'<h3>'+product+'</h3><button>Уточнить у менеджера ↗</button>'
+ el.innerHTML='<img loading="lazy" alt="" src="photos/'+['612-3','619-1','659-1'][i]+'.jpg">'+'<h3>'+product+'</h3><button>Уточнить у менеджера ↗</button>'
  el.querySelector('button').onclick=()=>show(message({product}))
  id('goods').append(el)
 })
@@ -106,10 +109,10 @@ reset()
 const canvas=$('canvas'), ctx=canvas.getContext('2d')
 function seeds(){
  canvas.width=canvas.clientWidth;canvas.height=canvas.clientHeight
- ctx.fillStyle='#9f4b372a'
- for(let i=1;i<110;i++){
+ ctx.fillStyle='#ffbec821'
+ for(let i=1;i<64;i++){
   const x=canvas.width*((i*.61803)%1),y=canvas.height*((i*i*.377)%1)
-  if(x>canvas.width*.08&&x<canvas.width*.49)continue
+  if(x>canvas.width*.15&&x<canvas.width*.85)continue
   ctx.beginPath();ctx.ellipse(x,y,1.6,4,i,0,Math.PI*2);ctx.fill()
  }
 }
@@ -119,10 +122,61 @@ for(const el of [$('.hero'),...document.querySelectorAll('article')]){
  el.onpointermove=e=>{
   if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
   const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
-  const target=el===$('.hero')?id('art'):el
+  const target=el===$('.hero')?document.querySelector('.bow'):el
   target.style.transform='perspective(1000px) rotateX('+(-y*7)+'deg) rotateY('+x*8+'deg)'
   if(target!==el)canvas.style.transform='translate('+x*16+'px,'+y*16+'px)'
  }
- el.onpointerleave=()=>{el.style.transform=id('art').style.transform=canvas.style.transform=''}
+ el.onpointerleave=()=>{el.style.transform=document.querySelector('.bow').style.transform=canvas.style.transform=''}
 }
+
+
+
+function referenceText(){
+ const select=id('look')
+ const link=['652','667','634'][select.selectedIndex-1]
+ return 'По мотивам «'+select.value+'» (https://t.me/klubnichnaya_fabrika/'+link+').'
+}
+function updateLook(){
+ const look=id('look')
+ id('reference').hidden=!look.value
+ id('reference').textContent=look.value?'Вы выбрали «'+look.value+'». Возможность такого оформления и цену уточнит менеджер.':''
+}
+id('look').onchange=updateLook
+for(const button of document.querySelectorAll('[data-look]')){
+ button.onclick=()=>{
+  id('look').selectedIndex=Number(button.dataset.look)+1
+  updateLook()
+  location.hash='pick'
+ }
+}
+const slides=[
+ ['652-2','Клубника в розовом, белом и молочном шоколаде с фирменной лентой'],
+ ['634-0','Коробка с розовой лентой и ягодами с цветами'],
+ ['665-1','Клубника в коробке в форме сердца']
+]
+let slide=0
+function moveSlide(delta){
+ slide=(slide+delta+slides.length)%slides.length
+ id('slide').src='photos/'+slides[slide][0]+'.jpg'
+ id('slide').alt=slides[slide][1]
+ id('counter').textContent='0'+(slide+1)+'　/　03'
+}
+id('prev').onclick=()=>moveSlide(-1)
+id('forward').onclick=()=>moveSlide(1)
+let startX
+id('slide').ontouchstart=e=>{startX=e.touches[0].clientX}
+id('slide').ontouchend=e=>{
+ const dx=e.changedTouches[0].clientX-startX
+ if(Math.abs(dx)>55)moveSlide(dx<0?1:-1)
+}
+const milkText=id('tasteText').textContent
+function flavour(white){
+ id('flavour').src=white?'photos/661-1.jpg':'photos/661-0.jpg'
+ id('flavour').alt=white?'Ягоды в белом шоколаде':'Ягоды в молочном шоколаде'
+ id('tasteText').textContent=white?'Белый шоколад слаще и мягче по вкусу. К нему можно подобрать светлый декор или добавить немного розового.':milkText
+ id('white').setAttribute('aria-pressed',String(white))
+ id('milk').setAttribute('aria-pressed',String(!white))
+}
+id('milk').onclick=()=>flavour(false)
+id('white').onclick=()=>flavour(true)
 
